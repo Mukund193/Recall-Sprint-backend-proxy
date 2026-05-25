@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Recall Sprint</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0c0c0f;--s1:#111115;--s2:#18181d;--s3:#1e1e25;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.10);
+  --text:#f0eff4;--muted:#5a5a72;--muted2:#8a8aa8;
+  --accent:#e8612a;--accent2:#f07848;
+  --green:#3ecf84;--amber:#f5a623;--red:#f06060;--purple:#9b7fe8;
+  --blue:#4a9eff;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.page{max-width:900px;margin:0 auto;padding:22px 20px 80px}
+
+/* TOPBAR */
+.topbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--border);margin-bottom:28px;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:2px}
+.brand-name{font-family:'Playfair Display',serif;font-size:21px;font-weight:800;letter-spacing:-.3px}
+.brand-dot{color:var(--muted2);font-size:17px;margin:0 4px}
+.brand-sub{font-family:'Playfair Display',serif;font-size:21px;font-style:italic;font-weight:700}
+.topbar-pills{display:flex;gap:6px;flex-wrap:wrap}
+.tpill{display:flex;align-items:center;gap:5px;background:var(--s1);border:1px solid var(--border);border-radius:99px;padding:5px 12px;font-size:12px;color:var(--muted2)}
+.tpill-val{font-weight:600;color:var(--text);font-size:12px}
+.tpill.streak{border-color:rgba(232,97,42,.2);background:rgba(232,97,42,.06)}
+.tpill.streak .tpill-val{color:var(--accent)}
+/* hide empty stats for new users */
+.tpill.hidden{display:none}
+
+/* CARD */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:18px;padding:32px;position:relative;overflow:hidden}
+.card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent) 0%,rgba(232,97,42,.25) 60%,transparent)}
+.screen{display:none !important}.screen.active{display:block !important}
+
+/* ── HERO ── */
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(232,97,42,.1);border:1px solid rgba(232,97,42,.2);color:var(--accent2);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border-radius:99px;margin-bottom:20px}
+.hero-heading{font-family:'Playfair Display',serif;font-size:46px;font-weight:800;line-height:1.1;letter-spacing:-.5px;margin-bottom:14px;max-width:500px}
+.hero-heading em{font-style:italic;color:var(--accent)}
+.hero-sub{font-size:14px;color:var(--muted2);line-height:1.72;max-width:500px;margin-bottom:26px}
+
+/* needs-review panel */
+.needs-review{background:rgba(240,96,96,.05);border:1px solid rgba(240,96,96,.14);border-radius:14px;padding:18px;margin-bottom:24px}
+.nr-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nr-title{font-size:13px;font-weight:600;color:var(--red)}
+.nr-count{font-size:11px;color:var(--muted);background:rgba(240,96,96,.1);padding:3px 9px;border-radius:99px}
+.nr-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(255,255,255,.02);border-radius:8px;margin-bottom:5px;cursor:pointer;transition:background .15s}
+.nr-item:hover{background:rgba(240,96,96,.07)}
+.nr-item:last-child{margin-bottom:0}
+.nr-item-info{flex:1}
+.nr-item-topic{font-size:13px;font-weight:500}
+.nr-item-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.nr-item-score{font-size:13px;font-weight:700;color:var(--red)}
+.nr-btn{font-size:12px;background:rgba(240,96,96,.12);color:var(--red);border:1px solid rgba(240,96,96,.2);padding:4px 10px;border-radius:7px;cursor:pointer;margin-left:10px;font-family:'Inter',sans-serif;font-weight:600;transition:background .15s}
+.nr-btn:hover{background:rgba(240,96,96,.22)}
+
+/* review today */
+.review-today{background:rgba(74,158,255,.05);border:1px solid rgba(74,158,255,.14);border-radius:14px;padding:18px;margin-bottom:24px}
+.rt-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.rt-title{font-size:13px;font-weight:600;color:var(--blue)}
+.rt-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(255,255,255,.02);border-radius:8px;margin-bottom:5px}
+.rt-item:last-child{margin-bottom:0}
+.rt-label{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px}
+.rt-label.today{background:rgba(240,96,96,.12);color:var(--red)}
+.rt-label.soon{background:rgba(245,158,11,.12);color:var(--amber)}
+.rt-label.strong{background:rgba(62,207,132,.12);color:var(--green)}
+
+.vp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:24px;max-width:580px}
+@media(max-width:500px){.vp-grid{grid-template-columns:1fr}}
+.vp-card{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:16px}
+.vp-icon-wrap{width:32px;height:32px;border-radius:9px;background:rgba(232,97,42,.12);display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:9px}
+.vp-title{font-size:13px;font-weight:600;margin-bottom:3px}
+.vp-desc{font-size:11px;color:var(--muted2);line-height:1.55}
+
+.social-proof{display:none;align-items:center;gap:8px;font-size:12px;color:var(--muted2);margin-bottom:26px}
+.social-proof strong{color:var(--text);font-weight:600}
+.sp-dot{width:3px;height:3px;background:var(--muted);border-radius:50%}
+/* hide when all zero */
+.social-proof.hidden{display:none}
+
+.hero-cta{display:flex;flex-direction:column;gap:12px}
+.btn-cta{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;padding:13px 26px;border-radius:11px;border:none;cursor:pointer;transition:all .18s ease;align-self:flex-start}
+.btn-cta:hover{background:var(--accent2);transform:translateY(-1px)}
+.or-row{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);max-width:380px}
+.or-row::before,.or-row::after{content:'';flex:1;height:1px;background:var(--border)}
+.qs-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:9px}
+.qs-chips{display:flex;flex-wrap:wrap;gap:7px}
+.qs-chip{display:flex;align-items:center;gap:5px;background:var(--s2);border:1px solid var(--border);border-radius:99px;color:var(--muted2);font-size:12px;padding:6px 13px;cursor:pointer;transition:all .15s}
+.qs-chip:hover{border-color:var(--accent);color:var(--accent);background:rgba(232,97,42,.06)}
+
+/* niche modes */
+.niche-section{margin-top:22px}
+.niche-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:9px}
+.niche-chips{display:flex;flex-wrap:wrap;gap:7px}
+.niche-chip{display:flex;align-items:center;gap:5px;background:rgba(155,127,232,.08);border:1px solid rgba(155,127,232,.18);border-radius:99px;color:var(--purple);font-size:12px;padding:6px 13px;cursor:pointer;transition:all .15s;font-weight:500}
+.niche-chip:hover{background:rgba(155,127,232,.16);border-color:var(--purple)}
+
+/* progress section */
+.progress-section{margin-top:24px;border-top:1px solid var(--border);padding-top:20px}
+.ps-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:14px}
+.ps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:14px}
+.ps-card{background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:11px 13px}
+.ps-card-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.ps-card-val{font-size:18px;font-weight:700;font-family:'Playfair Display',serif}
+.ps-card-val.green{color:var(--green)}
+.ps-card-val.amber{color:var(--amber)}
+.ps-card-val.red{color:var(--red)}
+.subject-bars{margin-top:12px}
+.subject-bar-row{display:flex;align-items:center;gap:9px;margin-bottom:7px;font-size:12px}
+.subject-bar-label{min-width:100px;max-width:100px;color:var(--muted2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subject-bar-track{flex:1;height:4px;background:rgba(255,255,255,.05);border-radius:99px;overflow:hidden}
+.subject-bar-fill{height:100%;border-radius:99px;transition:width .6s ease}
+.subject-bar-fill.strong{background:var(--green)}
+.subject-bar-fill.medium{background:var(--amber)}
+.subject-bar-fill.weak{background:var(--red)}
+.subject-bar-num{min-width:28px;text-align:right;font-weight:600;font-size:11px}
+
+/* ── SETUP ── */
+.back-btn{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--muted2);cursor:pointer;margin-bottom:20px;transition:color .15s;background:none;border:none;padding:0;font-family:'Inter',sans-serif}
+.back-btn:hover{color:var(--text)}
+.setup-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;margin-bottom:5px;letter-spacing:-.3px}
+.setup-sub{font-size:13px;color:var(--muted2);margin-bottom:22px;line-height:1.55}
+.mode-tabs{display:flex;gap:0;background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:3px;margin-bottom:18px}
+.mode-tab{flex:1;text-align:center;padding:8px 10px;border-radius:9px;font-size:13px;font-weight:500;color:var(--muted2);cursor:pointer;transition:all .15s;border:none;background:none;font-family:'Inter',sans-serif}
+.mode-tab.active{background:var(--accent);color:#fff;font-weight:600}
+.mode-tab:hover:not(.active){color:var(--text)}
+.panel{display:none}.panel.active{display:block}
+.form-group{margin-bottom:15px}
+.form-label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+input[type=text],input[type=number]{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;padding:11px 14px;outline:none;transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus,input[type=number]:focus{border-color:rgba(232,97,42,.4);box-shadow:0 0 0 3px rgba(232,97,42,.08)}
+input::placeholder{color:var(--muted)}
+input[type=number]::-webkit-inner-spin-button{opacity:1}
+.notes-area{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.65;padding:12px 14px;resize:vertical;min-height:120px;outline:none;transition:border-color .2s,box-shadow .2s}
+.notes-area:focus{border-color:rgba(232,97,42,.4);box-shadow:0 0 0 3px rgba(232,97,42,.08)}
+.notes-area::placeholder{color:var(--muted)}
+.notes-meta{font-size:11px;color:var(--muted);margin-top:5px;display:flex;justify-content:space-between}
+.notes-hint{font-size:11px;color:var(--muted2);padding:8px 11px;background:rgba(232,97,42,.05);border:1px solid rgba(232,97,42,.1);border-radius:8px;margin-top:7px;line-height:1.5}
+.drop-zone{border:2px dashed rgba(232,97,42,.22);border-radius:11px;padding:22px 18px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:9px;background:rgba(232,97,42,.03);position:relative}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent);background:rgba(232,97,42,.07)}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-zone-icon{font-size:24px;margin-bottom:6px}
+.drop-zone-title{font-size:13px;font-weight:600;margin-bottom:3px}
+.drop-zone-sub{font-size:11px;color:var(--muted)}
+.drop-zone.has-file{border-color:var(--green);background:rgba(62,207,132,.04)}
+.file-loaded-bar{display:none;align-items:center;gap:9px;padding:8px 12px;background:rgba(62,207,132,.07);border:1px solid rgba(62,207,132,.18);border-radius:8px;margin-bottom:9px;font-size:12px}
+.file-loaded-bar.show{display:flex}
+.file-loaded-name{flex:1;color:var(--green);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-clear-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0;line-height:1;transition:color .15s}
+.file-clear-btn:hover{color:var(--red)}
+.notes-or{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px;margin:9px 0}
+.notes-or::before,.notes-or::after{content:'';flex:1;height:1px;background:var(--border)}
+.count-box{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.count-box-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.count-box-sub{font-size:11px;color:var(--muted2);margin-bottom:12px}
+.count-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.count-input-wrap{max-width:100px}
+.count-input-wrap input[type=number]{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;text-align:center;padding:9px}
+.steppers{display:flex;flex-direction:column;gap:3px}
+.stepper{background:var(--s3);border:1px solid var(--border);border-radius:7px;color:var(--muted2);font-size:13px;font-weight:700;padding:4px 10px;cursor:pointer;transition:all .14s;line-height:1;font-family:'Inter',sans-serif}
+.stepper:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.diff-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:4px 11px;border-radius:99px;transition:all .25s}
+.diff-pill.easy{background:rgba(62,207,132,.1);color:var(--green);border:1px solid rgba(62,207,132,.18)}
+.diff-pill.medium{background:rgba(245,158,11,.1);color:var(--amber);border:1px solid rgba(245,158,11,.18)}
+.diff-pill.hard{background:rgba(240,96,96,.1);color:var(--red);border:1px solid rgba(240,96,96,.18)}
+.diff-pill.expert{background:rgba(155,127,232,.1);color:var(--purple);border:1px solid rgba(155,127,232,.18)}
+.diff-note{margin-top:9px;font-size:11px;color:var(--muted2);line-height:1.6;padding:8px 11px;background:rgba(255,255,255,.02);border-radius:8px;border-left:2px solid var(--border2)}
+.eli5-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--s2);border:1px solid var(--border);border-radius:10px;margin-bottom:14px}
+.eli5-info{flex:1}
+.eli5-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.eli5-desc{font-size:11px;color:var(--muted2)}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-track{position:absolute;inset:0;background:rgba(255,255,255,.1);border-radius:99px;cursor:pointer;transition:.25s}
+.toggle input:checked+.toggle-track{background:var(--accent)}
+.toggle-track::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.25s}
+.toggle input:checked+.toggle-track::after{left:21px}
+.err{font-size:11px;color:var(--red);margin-top:5px;display:none}.err.show{display:block}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.start-btn{width:100%;background:var(--accent);color:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;padding:13px;border-radius:11px;border:none;cursor:pointer;transition:all .18s ease}
+.start-btn:hover{background:var(--accent2);transform:translateY(-1px)}
+.start-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ── GENERATING ── */
+.gen-wrap{text-align:center;padding:46px 20px}
+.gen-dots{display:flex;justify-content:center;gap:6px;margin-bottom:20px}
+.gen-dots span{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:gdp 1.3s ease-in-out infinite}
+.gen-dots span:nth-child(2){animation-delay:.18s}
+.gen-dots span:nth-child(3){animation-delay:.36s}
+.gen-dots span:nth-child(4){animation-delay:.54s}
+@keyframes gdp{0%,80%,100%{opacity:.15;transform:scale(.7)}40%{opacity:1;transform:scale(1)}}
+.gen-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:800;margin-bottom:7px}
+.gen-sub{font-size:13px;color:var(--muted2);margin-bottom:24px;line-height:1.6}
+.gen-track{height:2px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;max-width:240px;margin:0 auto}
+.gen-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .4s ease}
+
+/* ── SPRINT ── */
+.prog-wrap{margin-bottom:20px}
+.prog-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px}
+.prog-track{height:3px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .45s cubic-bezier(.4,0,.2,1);width:0%}
+.sprint-tags{display:flex;align-items:center;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.stag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
+.stag-type{color:var(--accent2);background:rgba(232,97,42,.1);border:1px solid rgba(232,97,42,.15)}
+.stag.easy{background:rgba(62,207,132,.08);color:var(--green)}
+.stag.medium{background:rgba(245,158,11,.08);color:var(--amber)}
+.stag.hard{background:rgba(240,96,96,.08);color:var(--red)}
+.stag.expert{background:rgba(155,127,232,.08);color:var(--purple)}
+.stag.niche{background:rgba(155,127,232,.1);color:var(--purple);border:1px solid rgba(155,127,232,.2)}
+.stag-eli5{background:rgba(62,207,132,.08);color:var(--green);border:1px solid rgba(62,207,132,.15);display:none}
+.stag-eli5.show{display:inline-flex}
+.stag-retry{background:rgba(240,96,96,.08);color:var(--red);border:1px solid rgba(240,96,96,.15);display:none}
+.stag-retry.show{display:inline-flex}
+.stag-adaptive{background:rgba(74,158,255,.08);color:var(--blue);border:1px solid rgba(74,158,255,.15);display:none}
+.stag-adaptive.show{display:inline-flex}
+.sr-banner{display:none;align-items:center;gap:9px;padding:10px 14px;background:rgba(240,96,96,.07);border:1px solid rgba(240,96,96,.18);border-radius:9px;margin-bottom:16px;font-size:12px}
+.sr-banner.show{display:flex}
+.sr-banner strong{color:var(--red)}
+.question{font-family:'Playfair Display',serif;font-size:24px;font-weight:800;line-height:1.25;margin-bottom:7px;letter-spacing:-.2px;min-height:56px}
+.helper{font-size:13px;color:var(--muted2);margin-bottom:18px;line-height:1.65;min-height:18px}
+textarea{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:11px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.65;padding:13px 15px;resize:vertical;min-height:110px;outline:none;transition:border-color .2s,box-shadow .2s}
+textarea:focus{border-color:rgba(232,97,42,.4);box-shadow:0 0 0 3px rgba(232,97,42,.08)}
+textarea.over{border-color:rgba(240,96,96,.45)}
+textarea:disabled{opacity:.5;cursor:not-allowed}
+.bottom-row{display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:10px;flex-wrap:wrap}
+.counter{font-size:11px;color:var(--muted);transition:color .2s}
+.counter.over{color:var(--red)}
+.btn-row{display:flex;gap:6px}
+button{font-family:'Inter',sans-serif;font-weight:600;cursor:pointer;border:none;font-size:13px;border-radius:9px;padding:9px 15px;transition:all .18s ease}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--muted2);border:1px solid var(--border)}
+.btn-ghost:hover{background:rgba(255,255,255,.08);color:var(--text)}
+.btn-ghost:disabled{opacity:.35;cursor:not-allowed}
+.thinking{display:none;align-items:center;gap:8px;padding:12px 0 2px;font-size:12px;color:var(--muted2)}
+.thinking.show{display:flex}
+.dots{display:flex;gap:4px}
+.dots span{width:4px;height:4px;border-radius:50%;background:var(--accent);animation:dp 1.2s ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes dp{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+
+/* feedback */
+.feedback{margin-top:18px;border:1px solid var(--border);border-radius:13px;background:rgba(255,255,255,.02);overflow:hidden;display:none;animation:slideup .22s ease}
+.feedback.show{display:block}
+@keyframes slideup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fb-header{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.fb-scores{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fb-score-main{font-family:'Playfair Display',serif;font-size:34px;font-weight:800;line-height:1}
+.fb-score-breakdown{display:flex;gap:8px;flex-wrap:wrap}
+.fb-sub-score{text-align:center;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
+.fb-sub-score-val{font-size:15px;font-weight:700;font-family:'Playfair Display',serif;line-height:1}
+.fb-sub-score-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.fb-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;padding:4px 11px;border-radius:99px;align-self:flex-start}
+.fb-label.good{background:rgba(62,207,132,.1);color:var(--green)}
+.fb-label.okay{background:rgba(245,158,11,.1);color:var(--amber)}
+.fb-label.bad{background:rgba(240,96,96,.1);color:var(--red)}
+.fb-body{padding:14px 16px}
+.fb-reasoning{font-size:12px;color:var(--muted2);line-height:1.65;padding:9px 12px;background:rgba(255,255,255,.02);border-radius:8px;margin-bottom:12px;border-left:2px solid var(--border2)}
+.fb-st{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:7px;margin-top:12px}
+.fb-st:first-child{margin-top:0}
+.fb-item{font-size:13px;line-height:1.65;color:var(--text);padding:8px 12px;background:var(--s2);border-radius:8px;margin-bottom:4px;border-left:2px solid var(--border2)}
+.fb-item.strength{border-left-color:var(--green)}
+.fb-item.improve{border-left-color:var(--amber)}
+.fb-missing{font-size:12px;color:var(--amber);padding:8px 12px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.15);border-radius:8px;margin-top:8px;line-height:1.55}
+/* smarter feedback buttons */
+.fb-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.fb-action-btn{font-size:11px;background:rgba(255,255,255,.05);color:var(--muted2);border:1px solid var(--border);padding:6px 12px;border-radius:7px;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;font-weight:500}
+.fb-action-btn:hover{background:rgba(232,97,42,.1);color:var(--accent);border-color:rgba(232,97,42,.2)}
+.fb-action-btn.active{background:rgba(232,97,42,.12);color:var(--accent);border-color:rgba(232,97,42,.25)}
+.fb-extra{display:none;margin-top:10px;font-size:13px;color:var(--text);line-height:1.7;padding:10px 13px;background:var(--s2);border-radius:9px;border-left:2px solid var(--accent)}
+.fb-extra.show{display:block;animation:slideup .2s ease}
+
+.next-area{margin-top:12px;display:none;justify-content:flex-end;gap:6px}
+.next-area.show{display:flex}
+.simple-msg{padding:9px 13px;font-size:12px;border-radius:9px;margin-top:10px;display:none}
+.simple-msg.show{display:block}
+.simple-msg.bad{background:rgba(240,96,96,.08);color:var(--red);border:1px solid rgba(240,96,96,.18)}
+.simple-msg.okay{background:rgba(245,158,11,.08);color:var(--amber);border:1px solid rgba(245,158,11,.18)}
+
+/* ── COMPLETE ── */
+.complete-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px}
+.complete-score-block{}
+.complete-score-num{font-family:'Playfair Display',serif;font-size:58px;font-weight:800;line-height:1}
+.complete-score-num.good{color:var(--green)}
+.complete-score-num.okay{color:var(--amber)}
+.complete-score-num.bad{color:var(--red)}
+.complete-score-sub{font-size:12px;color:var(--muted2);margin-top:3px}
+.complete-meta-pills{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.cmp{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted2);background:var(--s2);border:1px solid var(--border);border-radius:99px;padding:5px 12px}
+.cmp-val{font-weight:700;color:var(--text)}
+
+.retention-band{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.ret-card{flex:1;min-width:80px;background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:12px 13px;text-align:center}
+.ret-card-val{font-family:'Playfair Display',serif;font-size:20px;font-weight:800}
+.ret-card-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+.ret-card.improved .ret-card-val{color:var(--green)}
+.ret-card.declined .ret-card-val{color:var(--red)}
+
+.score-breakdown-section{margin-bottom:18px}
+.sbs-title{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+.sbs-row{display:flex;align-items:center;gap:9px;margin-bottom:7px;font-size:12px}
+.sbs-label{min-width:80px;max-width:80px;color:var(--muted2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.sbs-track{flex:1;height:4px;background:rgba(255,255,255,.05);border-radius:99px;overflow:hidden}
+.sbs-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .6s ease;width:0}
+.sbs-num{min-width:28px;text-align:right;font-weight:700;font-size:11px}
+
+.weak-section{background:rgba(240,96,96,.05);border:1px solid rgba(240,96,96,.14);border-radius:12px;padding:16px;margin-bottom:18px}
+.weak-section-title{font-size:10px;color:var(--red);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;font-weight:600}
+.weak-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(255,255,255,.02);border-radius:7px;margin-bottom:5px;font-size:12px}
+.weak-item-q{color:var(--text);flex:1;line-height:1.4}
+.weak-item-score{color:var(--red);font-weight:700;font-size:13px;margin-left:9px;flex-shrink:0}
+
+.review-sched{background:rgba(74,158,255,.05);border:1px solid rgba(74,158,255,.14);border-radius:12px;padding:16px;margin-bottom:18px}
+.rs-title{font-size:10px;color:var(--blue);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;font-weight:600}
+.rs-row{display:flex;align-items:center;gap:8px;padding:7px 10px;background:rgba(255,255,255,.02);border-radius:7px;margin-bottom:5px;font-size:12px}
+.rs-label{min-width:80px;color:var(--muted2)}
+.rs-topic{flex:1;color:var(--text);font-weight:500}
+.rs-badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px}
+.rs-badge.today{background:rgba(240,96,96,.12);color:var(--red)}
+.rs-badge.soon{background:rgba(245,158,11,.12);color:var(--amber)}
+.rs-badge.strong{background:rgba(62,207,132,.12);color:var(--green)}
+
+.heatmap-wrap{margin-bottom:16px}
+.heatmap-title{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px}
+.heatmap{display:flex;flex-wrap:wrap;gap:3px}
+.hm-cell{width:14px;height:14px;border-radius:2px;background:rgba(255,255,255,.04)}
+.hm-cell.s1{background:rgba(232,97,42,.18)}
+.hm-cell.s2{background:rgba(232,97,42,.38)}
+.hm-cell.s3{background:rgba(232,97,42,.62)}
+.hm-cell.s4{background:var(--accent)}
+
+.complete-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.btn-share{background:rgba(232,97,42,.1);color:var(--accent);border:1px solid rgba(232,97,42,.2);font-size:12px;padding:9px 16px;border-radius:9px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:600;transition:all .18s}
+.btn-share:hover{background:rgba(232,97,42,.18)}
+
+@media(max-width:580px){
+  .question{font-size:20px}
+  .card{padding:18px}
+  .hero-heading{font-size:34px}
+  .complete-score-num{font-size:44px}
+  .fb-score-breakdown{display:none}
+}
+
+/* MCQ MODE */
+.mode-select-row{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.mode-select-btn{flex:1;min-width:120px;background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:14px 12px;cursor:pointer;transition:all .18s ease;font-family:'Inter',sans-serif;text-align:center}
+.mode-select-btn:hover{border-color:var(--accent);background:rgba(232,97,42,.06)}
+.mode-select-btn.selected{background:rgba(232,97,42,.1);border-color:var(--accent)}
+.mode-select-icon{font-size:22px;margin-bottom:6px}
+.mode-select-label{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.mode-select-desc{font-size:11px;color:var(--muted2)}
+
+.mcq-options{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.mcq-option{display:flex;align-items:center;gap:12px;padding:12px 15px;background:var(--s2);border:1px solid var(--border);border-radius:11px;cursor:pointer;transition:all .18s ease;font-size:14px;color:var(--text);font-family:'Inter',sans-serif;text-align:left;width:100%}
+.mcq-option:hover{border-color:var(--accent);background:rgba(232,97,42,.06)}
+.mcq-option.selected{border-color:var(--accent);background:rgba(232,97,42,.1)}
+.mcq-option.correct{border-color:var(--green);background:rgba(62,207,132,.1);color:var(--green)}
+.mcq-option.wrong{border-color:var(--red);background:rgba(240,96,96,.1);color:var(--red)}
+.mcq-option.reveal-correct{border-color:var(--green);background:rgba(62,207,132,.06)}
+.mcq-option:disabled,.mcq-option[disabled]{cursor:not-allowed;opacity:.7}
+.mcq-letter{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:'Inter',sans-serif}
+.mcq-option.correct .mcq-letter{background:var(--green);color:#000}
+.mcq-option.wrong .mcq-letter{background:var(--red);color:#fff}
+.mcq-option.reveal-correct .mcq-letter{background:var(--green);color:#000}
+
+.mcq-result{margin-top:14px;padding:12px 15px;border-radius:10px;font-size:13px;line-height:1.6;display:none}
+.mcq-result.show{display:block}
+.mcq-result.correct{background:rgba(62,207,132,.08);border:1px solid rgba(62,207,132,.2);color:var(--green)}
+.mcq-result.wrong{background:rgba(240,96,96,.08);border:1px solid rgba(240,96,96,.2);color:var(--text)}
+.mcq-result.wrong strong{color:var(--red)}
+.mcq-explanation{margin-top:8px;font-size:12px;color:var(--muted2);line-height:1.65;padding:9px 12px;background:rgba(255,255,255,.02);border-radius:8px;border-left:2px solid var(--border2)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div>
+    <div class="brand">
+      <span class="brand-name">Recall</span>
+      <span class="brand-dot">·</span>
+      <span class="brand-sub">Sprint</span>
+    </div>
+  </div>
+  <div class="topbar-pills">
+    <div class="tpill streak hidden" id="tpillStreak" style="display:none">
+      <span>🔥</span>
+      <span class="tpill-val" id="streakVal">0</span>
+      <span>day streak</span>
+    </div>
+    <div class="tpill hidden" id="tpillSessions" style="display:none">
+      <span class="tpill-val" id="statSessions">0</span>
+      <span>sessions</span>
+    </div>
+    <div class="tpill hidden" id="tpillAvg" style="display:none">
+      <span class="tpill-val" id="statAvg">—</span>
+      <span>avg</span>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card::after"></div>
+
+  <!-- HERO -->
+  <div class="screen active" id="screenHero">
+    <div class="hero-badge">Adaptive Memory Coach</div>
+    <h1 class="hero-heading">Study <em>smarter.</em><br>Not longer.</h1>
+    <p class="hero-sub">Active recall graded by AI. Tracks what you struggle with. Resurfaces weak concepts automatically. Gets harder as you improve.</p>
+
+    <!-- needs review — hidden for new users -->
+    <div class="needs-review" id="needsReviewPanel" style="display:none">
+      <div class="nr-header">
+        <span class="nr-title">⚠️ Needs Review</span>
+        <span class="nr-count" id="nrCount">0 topics</span>
+      </div>
+      <div id="nrList"></div>
+    </div>
+
+    <!-- review schedule — hidden for new users -->
+    <div class="review-today" id="reviewTodayPanel" style="display:none">
+      <div class="rt-header">
+        <span class="rt-title">📅 Your Review Schedule</span>
+      </div>
+      <div id="rtList"></div>
+    </div>
+
+    <div class="vp-grid">
+      <div class="vp-card">
+        <div class="vp-icon-wrap">🧠</div>
+        <div class="vp-title">Weak Area Memory</div>
+        <div class="vp-desc">Tracks concepts you repeatedly struggle with and resurfaces them.</div>
+      </div>
+      <div class="vp-card">
+        <div class="vp-icon-wrap">📈</div>
+        <div class="vp-title">Adaptive Difficulty</div>
+        <div class="vp-desc">Asks harder questions on mastered topics, easier on weak ones.</div>
+      </div>
+      <div class="vp-card">
+        <div class="vp-icon-wrap">🔁</div>
+        <div class="vp-title">Spaced Repetition</div>
+        <div class="vp-desc">Schedules reviews based on your recall performance over time.</div>
+      </div>
+      <div class="vp-card">
+        <div class="vp-icon-wrap">💬</div>
+        <div class="vp-title">Deep Feedback</div>
+        <div class="vp-desc">Explains WHY answers are weak. Offers analogies, ideal answers, simpler explanations.</div>
+      </div>
+    </div>
+
+    <!-- social proof — hidden when all zeros -->
+    <div class="social-proof hidden" id="socialProofRow" style="display:none">
+      <strong id="socialQCount">0</strong> questions answered
+      <div class="sp-dot"></div>
+      <strong id="socialSessions">0</strong> sessions
+      <div class="sp-dot"></div>
+      <strong id="streakSocial">0</strong>🔥 streak
+    </div>
+
+    <div class="hero-cta">
+      <button class="btn-cta" onclick="showScreen('screenSetup')">Start a Sprint →</button>
+      <div class="or-row">or jump straight in</div>
+      <div>
+        <div class="qs-label">⚡ Quick Start</div>
+        <div class="qs-chips" id="qsChips"></div>
+      </div>
+      <div class="niche-section">
+        <div class="niche-label">🎯 Exam Modes</div>
+        <div class="niche-chips" id="nicheChips"></div>
+      </div>
+    </div>
+
+    <!-- progress section — hidden for new users -->
+    <div class="progress-section" id="progressSection" style="display:none">
+      <div class="ps-title">Your Progress</div>
+      <div class="ps-grid" id="psGrid"></div>
+      <div class="subject-bars" id="subjectBars"></div>
+    </div>
+  </div>
+
+  <!-- SETUP -->
+  <div class="screen" id="screenSetup">
+    <button class="back-btn" onclick="showScreen('screenHero')">← Back</button>
+    <h2 class="setup-title">Set up your sprint</h2>
+    <p class="setup-sub">Choose topic or paste notes. Recall Sprint adapts to your weak areas automatically.</p>
+    <div style="margin-bottom:18px">
+      <label class="form-label">Question Mode</label>
+      <div class="mode-select-row">
+        <button class="mode-select-btn selected" id="modeOpenBtn" onclick="selectQuestionMode('open')">
+          <div class="mode-select-icon">✍️</div>
+          <div class="mode-select-label">Open-ended</div>
+          <div class="mode-select-desc">Write answers, AI grades them</div>
+        </button>
+        <button class="mode-select-btn" id="modeMCQBtn" onclick="selectQuestionMode('mcq')">
+          <div class="mode-select-icon">🔘</div>
+          <div class="mode-select-label">Multiple Choice</div>
+          <div class="mode-select-desc">4 options, instant feedback</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tabTopic" onclick="switchTab('topic')">🎯 By Topic</button>
+      <button class="mode-tab" id="tabNotes" onclick="switchTab('notes')">📄 From Notes</button>
+    </div>
+    <div class="panel active" id="panelTopic">
+      <div class="form-group">
+        <label class="form-label">Subject</label>
+        <input type="text" id="inputSubject" placeholder="e.g. Biology, Physics, History…" maxlength="60"/>
+        <div class="err" id="errSubject">Please enter a subject.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Topic</label>
+        <input type="text" id="inputTopic" placeholder="e.g. Photosynthesis, Newton's Laws, French Revolution…" maxlength="80"/>
+        <div class="err" id="errTopic">Please enter a topic.</div>
+      </div>
+    </div>
+    <div class="panel" id="panelNotes">
+      <div class="form-group">
+        <label class="form-label">Subject (optional)</label>
+        <input type="text" id="inputNotesSubject" placeholder="e.g. Biology, History…" maxlength="60"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Upload or paste your notes</label>
+        <div class="file-loaded-bar" id="fileLoadedBar">
+          <span>📄</span>
+          <span class="file-loaded-name" id="fileLoadedName"></span>
+          <button class="file-clear-btn" onclick="clearFile()">✕</button>
+        </div>
+        <div class="drop-zone" id="dropZone" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+          <input type="file" id="fileInput" accept=".txt,.md,.pdf,.docx" onchange="onFileSelect(event)"/>
+          <div class="drop-zone-icon">📂</div>
+          <div class="drop-zone-title">Drop file here</div>
+          <div class="drop-zone-sub">.txt · .md · .pdf · .docx</div>
+        </div>
+        <div class="notes-or">or paste below</div>
+        <textarea class="notes-area" id="notesInput" placeholder="Paste lecture notes, textbook excerpts…" rows="5"></textarea>
+        <div class="notes-meta"><span id="notesWordCount">0 words</span><span>Max ~2000 words</span></div>
+        <div class="notes-hint">💡 Claude generates questions only from your material.</div>
+        <div class="err" id="errNotes">Please upload a file or paste notes first.</div>
+      </div>
+    </div>
+    <div class="count-box">
+      <div class="count-box-title">How many questions?</div>
+      <div class="count-box-sub">More questions = harder prompts.</div>
+      <div class="count-row">
+        <div class="count-input-wrap">
+          <input type="number" id="countInput" value="10" min="1" max="100"/>
+        </div>
+        <div class="steppers">
+          <button class="stepper" onclick="stepCount(1)">＋</button>
+          <button class="stepper" onclick="stepCount(-1)">－</button>
+        </div>
+        <div class="diff-pill easy" id="diffBadge">🟢 Easy</div>
+      </div>
+      <div class="diff-note" id="diffDesc"></div>
+    </div>
+    <div class="eli5-row">
+      <div class="eli5-info">
+        <div class="eli5-title">🧒 Explain Like I'm 5</div>
+        <div class="eli5-desc">Simpler language, analogies, gentle tone.</div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="eli5Toggle"/><div class="toggle-track"></div></label>
+    </div>
+    <div class="divider"></div>
+    <button class="start-btn" id="startBtn" onclick="startSprint()">Generate &amp; Start →</button>
+  </div>
+
+  <!-- GENERATING -->
+  <div class="screen" id="screenGen">
+    <div class="gen-wrap">
+      <div class="gen-dots"><span></span><span></span><span></span><span></span></div>
+      <div class="gen-title" id="genTitle">Building your sprint…</div>
+      <div class="gen-sub">Generating <strong id="genCount"></strong> questions about <strong id="genTopic"></strong></div>
+      <div class="gen-track"><div class="gen-fill" id="genFill"></div></div>
+    </div>
+  </div>
+
+  <!-- SPRINT -->
+  <div class="screen" id="screenSprint">
+    <div class="sr-banner" id="srBanner">
+      <span>🔁</span><span><strong>Review Round</strong> — concepts you scored below 60%. One more shot.</span>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-meta">
+        <span id="stepLabel">Q 1 of 10</span>
+        <span id="topicLabel">—</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    </div>
+    <div class="sprint-tags">
+      <span class="stag stag-type" id="stepTag">⚡ Recall</span>
+      <span class="stag easy" id="sprintDiff">Easy</span>
+      <span class="stag stag-eli5" id="eli5Tag">🧒 ELI5</span>
+      <span class="stag stag-retry" id="retryTag">🔁 Retry</span>
+      <span class="stag stag-adaptive" id="adaptiveTag">🎯 Adaptive</span>
+      <span class="stag" id="mcqTag" style="display:none;background:rgba(74,158,255,.1);color:var(--blue);border:1px solid rgba(74,158,255,.2)">🔘 MCQ</span>
+    </div>
+    <h2 class="question" id="question"></h2>
+    <p class="helper" id="helper"></p>
+    <div class="mcq-options" id="mcqOptions" style="display:none"></div>
+    <div class="mcq-result" id="mcqResult"></div>
+    <textarea id="answer" placeholder="Type your answer here…" rows="5"></textarea>
+    <div class="bottom-row">
+      <div class="counter" id="counter">0 / 35 words</div>
+      <div class="btn-row">
+        <button class="btn-ghost" id="skipBtn" onclick="skipStep()">Skip</button>
+        <button class="btn-primary" id="submitBtn" onclick="submitAnswer()">Analyze →</button>
+      </div>
+    </div>
+    <div class="simple-msg" id="simpleMsg"></div>
+    <div class="thinking" id="thinking">
+      <div class="dots"><span></span><span></span><span></span></div>
+      Analyzing your answer…
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="next-area" id="nextArea">
+      <button class="btn-ghost" onclick="retryStep()">↩ Retry</button>
+      <button class="btn-primary" onclick="advance()">Next →</button>
+    </div>
+  </div>
+
+  <!-- COMPLETE -->
+  <div class="screen" id="screenComplete">
+    <div id="completeInner"></div>
+  </div>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════════════════
+const DIFF_TIERS=[
+  {min:1,max:10,key:'easy',label:'Easy',emoji:'🟢',wordLimit:30,desc:'Foundational recall. Direct questions about core definitions.',promptNote:'Clear and direct. Focus on definitions. Word limit: 30 words.'},
+  {min:11,max:20,key:'medium',label:'Medium',emoji:'🟡',wordLimit:35,desc:'Applied understanding. How/why questions, not just definitions.',promptNote:'Applied understanding. Mix definitions with application. Word limit: 35 words.'},
+  {min:21,max:35,key:'hard',label:'Hard',emoji:'🔴',wordLimit:40,desc:'Deep mastery. Edge cases, tradeoffs, multi-step reasoning.',promptNote:'Deep mastery: edge cases, tradeoffs, mechanisms. Word limit: 40 words.'},
+  {min:36,max:100,key:'expert',label:'Expert',emoji:'🟣',wordLimit:50,desc:'Expert-level synthesis, critical evaluation, novel application.',promptNote:'Expert synthesis, critical evaluation, novel application. Word limit: 50 words.'},
+];
+
+const Q_TYPES=[
+  {type:'core_concept',tag:'Core Concept'},{type:'application',tag:'Real-World Use'},
+  {type:'importance',tag:'Why It Matters'},{type:'connection',tag:'Make Connections'},
+  {type:'misconception',tag:'Common Mistakes'},{type:'analogy',tag:'Analogy'},
+  {type:'mechanism',tag:'How It Works'},{type:'limitation',tag:'Limitations'},
+  {type:'comparison',tag:'Compare'},{type:'history',tag:'Background'},
+];
+
+const QUICK_STARTS=[
+  {emoji:'⚗️',label:'Photosynthesis',subject:'Biology',topic:'Photosynthesis',count:10},
+  {emoji:'🏛️',label:'French Revolution',subject:'History',topic:'The French Revolution',count:10},
+  {emoji:'💻',label:'Binary Search Trees',subject:'Computer Science',topic:'Binary Search Trees',count:10},
+  {emoji:'💰',label:'Supply & Demand',subject:'Economics',topic:'Supply and Demand',count:10},
+  {emoji:'⚛️',label:'Quantum Mechanics',subject:'Physics',topic:'Quantum Mechanics basics',count:10},
+];
+
+const NICHE_MODES=[
+  {emoji:'🧬',label:'NEET Biology',subject:'Biology',topic:'NEET Biology concepts',count:15,mode:'neet_bio',promptExtra:'Use NCERT-aligned terminology. Focus on cell biology, genetics, evolution, human physiology. Frame questions as NEET would — conceptual with potential MCQ-style traps.'},
+  {emoji:'⚛️',label:'JEE Physics',subject:'Physics',topic:'JEE Physics',count:15,mode:'jee_physics',promptExtra:'Use JEE Advanced level rigor. Include numerical reasoning, derivation logic, conceptual traps. Terminology and framing should match JEE exam style.'},
+  {emoji:'📜',label:'UPSC History',subject:'History',topic:'Modern Indian History',count:15,mode:'upsc_history',promptExtra:'Frame questions in UPSC style — analytical, multi-dimensional. Focus on causes, consequences, significance, comparisons. Use standard UPSC terminology.'},
+  {emoji:'🔬',label:'Class 10 Science',subject:'Science',topic:'Class 10 Science',count:10,mode:'class10_sci',promptExtra:'Use CBSE Class 10 curriculum. Simple, clear questions. Cover Physics, Chemistry, Biology basics. Language should match CBSE board exam style.'},
+];
+
+// ════════════════════════════════════════════════════
+// PERSISTENT STATE (localStorage)
+// ════════════════════════════════════════════════════
+let completedSessions=Number(localStorage.getItem('rs_sessions'))||0;
+let storedScores=JSON.parse(localStorage.getItem('rs_scores')||'[]');
+let totalQAnswered=Number(localStorage.getItem('rs_total_q'))||0;
+let streak=Number(localStorage.getItem('rs_streak'))||0;
+let lastSessionDate=localStorage.getItem('rs_last_date')||'';
+// weakAreas: {key: {subject, topic, avgScore, attempts, lastSeen, questions:[{q,score,date}]}}
+let weakAreas=JSON.parse(localStorage.getItem('rs_weak_areas')||'{}');
+// reviewSchedule: [{subject, topic, key, nextReview (timestamp), interval, easeFactor}]
+let reviewSchedule=JSON.parse(localStorage.getItem('rs_review_schedule')||'[]');
+// subjectStats: {subject: {totalQ, totalScore, sessions}}
+let subjectStats=JSON.parse(localStorage.getItem('rs_subject_stats')||'{}');
+// analytics
+let analytics=JSON.parse(localStorage.getItem('rs_analytics')||'{"starts":0,"completions":0,"skips":0,"retries":0,"quitPoints":{}}');
+
+// ════════════════════════════════════════════════════
+// SESSION STATE
+// ════════════════════════════════════════════════════
+let subject='',topic='',targetCount=10,diffTier=DIFF_TIERS[0],eli5=false;
+let useNotes=false,notesContent='',nicheMode=null;
+let steps=[],currentStep=0,scores=[];
+let isSpacedRepRound=false,weakSteps=[],sessionScoreMap={};
+let currentFeedback=null; // store last feedback for smart actions
+
+const answerEl=document.getElementById('answer');
+const feedbackEl=document.getElementById('feedback');
+const thinkingEl=document.getElementById('thinking');
+const nextAreaEl=document.getElementById('nextArea');
+const simpleMsgEl=document.getElementById('simpleMsg');
+const submitBtn=document.getElementById('submitBtn');
+const skipBtn=document.getElementById('skipBtn');
+const countInput=document.getElementById('countInput');
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+// ⚠️ PROXY: Replace with your Railway/Render URL before going live
+// Format: https://your-app.up.railway.app/api/chat
+var API_URL = API_URL;
+
+
+// ── MCQ MODE ────────────────────────────────────────────────────────────
+var questionMode = 'open'; // 'open' or 'mcq'
+
+function selectQuestionMode(mode){
+  questionMode = mode;
+  var openBtn = document.getElementById('modeOpenBtn');
+  var mcqBtn  = document.getElementById('modeMCQBtn');
+  if(openBtn) openBtn.classList.toggle('selected', mode === 'open');
+  if(mcqBtn)  mcqBtn.classList.toggle('selected',  mode === 'mcq');
+}
+
+async function generateMCQQuestions(){
+  var seq = buildTypeSeq(targetCount);
+  var waKey = getWeakAreaKey(subject, topic);
+  var wa = weakAreas[waKey];
+  var nicheExtra = nicheMode ? ('\n\nNiche Mode: ' + nicheMode.label + '\n' + nicheMode.promptExtra) : '';
+  var waNote = wa ? ('\n\nNote: student previously scored ' + Math.round(wa.avgScore) + '% on this topic.') : '';
+  var list = seq.map(function(t,i){ return (i+1) + '. type="' + t.type + '"'; }).join('\n');
+
+  var prompt = 'You are a study coach building a multiple choice quiz.\nSubject: ' + subject + '\nTopic: ' + topic + '\nDifficulty: ' + diffTier.label + '\nInstructions: ' + diffTier.promptNote + nicheExtra + waNote + '\n\nGenerate exactly ' + targetCount + ' MCQ questions following this sequence:\n' + list + '\n\nRules:\n- Every question specific to "' + topic + '" — never generic\n- 1 clear question sentence\n- Exactly 4 options (A, B, C, D)\n- Only ONE correct answer\n- Plausible wrong answers that test real understanding\n- Short explanation of why the correct answer is right (1-2 sentences)\n\nReturn ONLY valid JSON:\n{"questions":[{"type":"...","question":"...","options":["A. ...","B. ...","C. ...","D. ..."],"correct":0,"explanation":"..."}]}\n\ncorrect is the 0-based index of the correct option (0=A, 1=B, 2=C, 3=D).';
+
+  var data = await claudeCall(prompt, Math.max(2000, targetCount * 150));
+  var parsed = JSON.parse(data.content.map(function(b){ return b.text || ''; }).join('').trim().replace(/```json|```/g,'').trim());
+  var seq2 = buildTypeSeq(targetCount);
+  steps = parsed.questions.map(function(q, i){
+    return {
+      question: q.question,
+      helper: '',
+      options: q.options,
+      correct: q.correct,
+      explanation: q.explanation,
+      maxWords: diffTier.wordLimit,
+      type: seq2[i].type,
+      tag: seq2[i].tag,
+      isMCQ: true,
+    };
+  });
+}
+
+function renderMCQStep(step){
+  var answerEl = document.getElementById('answer');
+  var mcqOpts  = document.getElementById('mcqOptions');
+  var mcqRes   = document.getElementById('mcqResult');
+  var bottomRow = document.querySelector('.bottom-row');
+
+  // Hide textarea, show MCQ options
+  answerEl.style.display = 'none';
+  if(bottomRow) bottomRow.style.display = 'none';
+  mcqOpts.style.display = 'flex';
+  mcqRes.className = 'mcq-result';
+  mcqRes.innerHTML = '';
+
+  var letters = ['A','B','C','D'];
+  mcqOpts.innerHTML = step.options.map(function(opt, i){
+    return '<button class="mcq-option" id="mcqOpt' + i + '" onclick="selectMCQ(' + i + ',' + step.correct + ',\'' + (step.explanation||'').replace(/'/g,"\'") + '\')">' +
+      '<span class="mcq-letter">' + letters[i] + '</span>' +
+      '<span>' + escHtml(opt.replace(/^[A-D]\.\s*/,'')) + '</span>' +
+    '</button>';
+  }).join('');
+}
+
+function selectMCQ(chosen, correct, explanation){
+  // Lock all buttons
+  var allBtns = document.querySelectorAll('.mcq-option');
+  allBtns.forEach(function(b){ b.disabled = true; b.setAttribute('disabled',''); });
+
+  var chosenBtn  = document.getElementById('mcqOpt' + chosen);
+  var correctBtn = document.getElementById('mcqOpt' + correct);
+  var isCorrect  = chosen === correct;
+
+  if(isCorrect){
+    chosenBtn.classList.add('correct');
+  } else {
+    chosenBtn.classList.add('wrong');
+    correctBtn.classList.add('reveal-correct');
+  }
+
+  // Score: 100 for correct, 0 for wrong
+  var score = isCorrect ? 100 : 0;
+  scores.push(score);
+  sessionScoreMap[currentStep] = score;
+
+  if(!isSpacedRepRound && score < 60){
+    weakSteps.push(Object.assign({}, steps[currentStep], {originalScore: score}));
+    recordWeakArea(subject, topic, steps[currentStep].question, score);
+  }
+  updateReviewSchedule(subject, topic, score);
+
+  // Show result
+  var mcqRes = document.getElementById('mcqResult');
+  mcqRes.className = 'mcq-result show ' + (isCorrect ? 'correct' : 'wrong');
+  mcqRes.innerHTML = (isCorrect ? '✅ <strong>Correct!</strong>' : '❌ <strong>Wrong.</strong>') +
+    (explanation ? '<div class="mcq-explanation">' + escHtml(explanation) + '</div>' : '');
+
+  // Show next button
+  document.getElementById('nextArea').className = 'next-area show';
+  // Hide retry for MCQ
+  var retryBtn = document.querySelector('#nextArea .btn-ghost');
+  if(retryBtn) retryBtn.style.display = 'none';
+}
+
+function escHtml(s){
+  if(!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function init(){
+  updateStreak();
+  renderTopbar();
+  renderHero();
+  renderQuickStarts();
+  renderNicheModes();
+  setupCountInput();
+  updateDiffUI(10);
+  document.getElementById('inputSubject').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('inputTopic').focus();});
+  document.getElementById('inputTopic').addEventListener('keydown',e=>{if(e.key==='Enter')countInput.focus();});
+  answerEl.addEventListener('input',updateCounter);
+  document.getElementById('eli5Toggle').addEventListener('change',e=>{eli5=e.target.checked;});
+  document.getElementById('notesInput').addEventListener('input',updateNotesCount);
+  trackAnalytic('pageload');
+}
+
+// ════════════════════════════════════════════════════
+// TOPBAR — hide empty stats for new users
+// ════════════════════════════════════════════════════
+function renderTopbar(){
+  document.getElementById('statSessions').textContent=completedSessions;
+  document.getElementById('streakVal').textContent=streak;
+  const avg=storedScores.length?Math.round(storedScores.reduce((a,b)=>a+b,0)/storedScores.length):0;
+  document.getElementById('statAvg').textContent=storedScores.length?avg+'%':'—';
+  document.getElementById('tpillStreak').classList.toggle('hidden',streak===0);
+  document.getElementById('tpillSessions').classList.toggle('hidden',completedSessions===0);
+  document.getElementById('tpillAvg').classList.toggle('hidden',storedScores.length===0);
+
+  // Social proof — only show when user has data
+  var sp = document.getElementById('socialProofRow');
+  if(sp){
+    var hasData = (completedSessions > 0 || totalQAnswered > 0);
+    sp.style.display = hasData ? 'flex' : 'none';
+    if(hasData){
+      if(document.getElementById('streakSocial')) document.getElementById('streakSocial').textContent = streak;
+      if(document.getElementById('socialSessions')) document.getElementById('socialSessions').textContent = completedSessions;
+      if(document.getElementById('socialQCount')) document.getElementById('socialQCount').textContent = totalQAnswered.toLocaleString();
+    }
+  }
+  // Pills — only show when non-zero
+  var ps = document.getElementById('tpillStreak');
+  var pse = document.getElementById('tpillSessions');
+  var pa = document.getElementById('tpillAvg');
+  if(ps) ps.style.display = streak > 0 ? 'flex' : 'none';
+  if(pse) pse.style.display = completedSessions > 0 ? 'flex' : 'none';
+  if(pa) pa.style.display = storedScores.length > 0 ? 'flex' : 'none';
+}
+
+// ════════════════════════════════════════════════════
+// HERO — needs review, review today, progress
+// ════════════════════════════════════════════════════
+function renderHero(){
+  // social proof — hide when zeros
+  const spRow=document.getElementById('socialProofRow');
+  if(completedSessions>0||totalQAnswered>0){
+    spRow.classList.remove('hidden');
+    document.getElementById('socialQCount').textContent=totalQAnswered.toLocaleString();
+    document.getElementById('socialSessions').textContent=completedSessions;
+    document.getElementById('streakSocial').textContent=streak;
+  }
+
+  // needs review
+  const weakList=getWeakAreasSorted();
+  const nrPanel=document.getElementById('needsReviewPanel');
+  if(weakList.length>0){
+    nrPanel.style.display='block';
+    document.getElementById('nrCount').textContent=weakList.length+' topic'+(weakList.length!==1?'s':'');
+    document.getElementById('nrList').innerHTML=weakList.slice(0,3).map((w,i)=>
+      '<div class="nr-item" onclick="reviewWeakArea(\''+w.key+'\')">'+
+        '<div class="nr-item-info">'+
+          '<div class="nr-item-topic">'+escHtml(w.topic)+'</div>'+
+          '<div class="nr-item-meta">'+escHtml(w.subject)+' · '+w.attempts+' attempt'+(w.attempts!==1?'s':'')+' · last seen '+timeAgo(w.lastSeen)+'</div>'+
+        '</div>'+
+        '<div class="nr-item-score">'+Math.round(w.avgScore)+'%</div>'+
+        '<button class="nr-btn">Review</button>'+
+      '</div>'
+    ).join('');
+  }
+
+  // review schedule
+  const due=getDueReviews();
+  const rtPanel=document.getElementById('reviewTodayPanel');
+  if(due.length>0){
+    rtPanel.style.display='block';
+    document.getElementById('rtList').innerHTML=due.slice(0,4).map(r=>{
+      const label=getReviewLabel(r);
+      return '<div class="rt-item">'+
+        '<span class="rt-label '+label.cls+'">'+label.text+'</span>'+
+        '<span style="flex:1;margin:0 10px;font-size:12px">'+escHtml(r.topic)+'</span>'+
+        '<button class="nr-btn" onclick="startReviewForSchedule(\''+r.key+'\')">Start</button>'+
+      '</div>';
+    }).join('');
+  }
+
+  // progress section
+  if(completedSessions>=2){
+    document.getElementById('progressSection').style.display='block';
+    renderProgressSection();
+  }
+}
+
+function renderProgressSection(){
+  const avg=storedScores.length?Math.round(storedScores.reduce((a,b)=>a+b,0)/storedScores.length):0;
+  const recent=storedScores.slice(-5);
+  const recentAvg=recent.length?Math.round(recent.reduce((a,b)=>a+b,0)/recent.length):0;
+  const improvement=storedScores.length>=5?recentAvg-(Math.round(storedScores.slice(0,5).reduce((a,b)=>a+b,0)/5)):0;
+
+  // strongest/weakest subjects
+  const subjs=Object.entries(subjectStats).map(([s,v])=>({
+    subject:s,
+    avg:v.totalQ>0?Math.round(v.totalScore/v.totalQ):0,
+    questions:v.totalQ
+  })).filter(s=>s.questions>=3).sort((a,b)=>b.avg-a.avg);
+  const strongest=subjs[0];
+  const weakest=subjs[subjs.length-1];
+
+  document.getElementById('psGrid').innerHTML=
+    '<div class="ps-card"><div class="ps-card-label">Sessions</div><div class="ps-card-val">'+completedSessions+'</div></div>'+
+    '<div class="ps-card"><div class="ps-card-label">Qs Answered</div><div class="ps-card-val">'+totalQAnswered+'</div></div>'+
+    '<div class="ps-card"><div class="ps-card-label">All-time Avg</div><div class="ps-card-val '+(avg>=75?'green':avg>=55?'':''+'amber')+'">'+avg+'%</div></div>'+
+    (improvement!==0?'<div class="ps-card"><div class="ps-card-label">Trend</div><div class="ps-card-val '+(improvement>0?'green':'red')+'">'+(improvement>0?'+':'')+improvement+'%</div></div>':'')+
+    (strongest?'<div class="ps-card"><div class="ps-card-label">Strongest</div><div class="ps-card-val green" style="font-size:12px;font-family:Inter,sans-serif">'+escHtml(strongest.subject)+'</div></div>':'')+
+    (weakest&&weakest!==strongest?'<div class="ps-card"><div class="ps-card-label">Weakest</div><div class="ps-card-val red" style="font-size:12px;font-family:Inter,sans-serif">'+escHtml(weakest.subject)+'</div></div>':'');
+
+  // subject bars
+  if(subjs.length>0){
+    document.getElementById('subjectBars').innerHTML='<div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">By subject</div>'+
+      subjs.slice(0,5).map(s=>{
+        const cls=s.avg>=75?'strong':s.avg>=50?'medium':'weak';
+        return '<div class="subject-bar-row">'+
+          '<div class="subject-bar-label">'+escHtml(s.subject)+'</div>'+
+          '<div class="subject-bar-track"><div class="subject-bar-fill '+cls+'" style="width:'+s.avg+'%"></div></div>'+
+          '<div class="subject-bar-num" style="color:var(--'+(cls==='strong'?'green':cls==='medium'?'amber':'red')+')">'+s.avg+'%</div>'+
+        '</div>';
+      }).join('');
+  }
+}
+
+// ════════════════════════════════════════════════════
+// WEAK AREAS
+// ════════════════════════════════════════════════════
+function getWeakAreaKey(subj,top){return (subj+'::'+top).toLowerCase().replace(/\s+/g,'_');}
+
+function recordWeakArea(subj,top,question,score){
+  const key=getWeakAreaKey(subj,top);
+  if(!weakAreas[key]) weakAreas[key]={subject:subj,topic:top,avgScore:score,attempts:1,lastSeen:Date.now(),questions:[]};
+  else{
+    weakAreas[key].attempts++;
+    weakAreas[key].avgScore=(weakAreas[key].avgScore*(weakAreas[key].attempts-1)+score)/weakAreas[key].attempts;
+    weakAreas[key].lastSeen=Date.now();
+  }
+  // store the question + score
+  weakAreas[key].questions=weakAreas[key].questions||[];
+  weakAreas[key].questions.push({q:question,score,date:Date.now()});
+  // keep last 10
+  if(weakAreas[key].questions.length>10) weakAreas[key].questions=weakAreas[key].questions.slice(-10);
+  // remove if now mastered (avg >= 75 over 3+ attempts)
+  if(weakAreas[key].avgScore>=75&&weakAreas[key].attempts>=3) delete weakAreas[key];
+  localStorage.setItem('rs_weak_areas',JSON.stringify(weakAreas));
+}
+
+function getWeakAreasSorted(){
+  return Object.entries(weakAreas).map(([k,v])=>({key:k,...v})).sort((a,b)=>a.avgScore-b.avgScore);
+}
+
+function reviewWeakArea(key){
+  const wa=weakAreas[key];
+  if(!wa)return;
+  subject=wa.subject;topic=wa.topic;
+  targetCount=Math.min(5,wa.questions.length||5);
+  diffTier=getDiffTier(targetCount);
+  useNotes=false;nicheMode=null;
+  doStartSprint();
+}
+
+// ════════════════════════════════════════════════════
+// SPACED REPETITION SCHEDULE (SM-2 simplified)
+// ════════════════════════════════════════════════════
+const ONE_DAY=86400000;
+
+function updateReviewSchedule(subj,top,score){
+  const key=getWeakAreaKey(subj,top);
+  let item=reviewSchedule.find(r=>r.key===key);
+  if(!item){
+    item={key,subject:subj,topic:top,interval:1,easeFactor:2.5,nextReview:Date.now()+ONE_DAY,repetitions:0};
+    reviewSchedule.push(item);
+  }
+  // SM-2 quality: score/100 * 5
+  const q=Math.round((score/100)*5);
+  if(q<3){
+    item.repetitions=0;
+    item.interval=1;
+  } else {
+    if(item.repetitions===0) item.interval=1;
+    else if(item.repetitions===1) item.interval=6;
+    else item.interval=Math.round(item.interval*item.easeFactor);
+    item.repetitions++;
+  }
+  item.easeFactor=Math.max(1.3,item.easeFactor+(0.1-(5-q)*(0.08+(5-q)*0.02)));
+  item.nextReview=Date.now()+(item.interval*ONE_DAY);
+  item.lastScore=score;
+  localStorage.setItem('rs_review_schedule',JSON.stringify(reviewSchedule));
+}
+
+function getDueReviews(){
+  const now=Date.now();
+  const overdue=reviewSchedule.filter(r=>r.nextReview<=now).sort((a,b)=>a.nextReview-b.nextReview);
+  const soon=reviewSchedule.filter(r=>r.nextReview>now&&r.nextReview<now+2*ONE_DAY).sort((a,b)=>a.nextReview-b.nextReview);
+  const strong=reviewSchedule.filter(r=>r.nextReview>=now+2*ONE_DAY&&(r.lastScore||0)>=80).sort((a,b)=>b.lastScore-a.lastScore);
+  return [...overdue,...soon,...strong].slice(0,5);
+}
+
+function getReviewLabel(r){
+  const now=Date.now();
+  if(r.nextReview<=now) return{cls:'today',text:'Review Today'};
+  if(r.nextReview<now+2*ONE_DAY) return{cls:'soon',text:'Forgetting Soon'};
+  return{cls:'strong',text:'Strong Memory'};
+}
+
+function startReviewForSchedule(key){
+  const item=reviewSchedule.find(r=>r.key===key);
+  if(!item)return;
+  subject=item.subject;topic=item.topic;
+  targetCount=10;diffTier=getDiffTier(10);useNotes=false;nicheMode=null;
+  doStartSprint();
+}
+
+// ════════════════════════════════════════════════════
+// SUBJECT STATS
+// ════════════════════════════════════════════════════
+function recordSubjectStat(subj,scoreArr){
+  if(!subjectStats[subj]) subjectStats[subj]={totalQ:0,totalScore:0,sessions:0};
+  subjectStats[subj].sessions++;
+  subjectStats[subj].totalQ+=scoreArr.length;
+  subjectStats[subj].totalScore+=scoreArr.reduce((a,b)=>a+b,0);
+  localStorage.setItem('rs_subject_stats',JSON.stringify(subjectStats));
+}
+
+// ════════════════════════════════════════════════════
+// QUICK STARTS + NICHE MODES
+// ════════════════════════════════════════════════════
+function renderQuickStarts(){
+  document.getElementById('qsChips').innerHTML=QUICK_STARTS.map((q,i)=>
+    '<button class="qs-chip" onclick="quickStart('+i+')">'+q.emoji+' '+q.label+'</button>').join('');
+}
+function renderNicheModes(){
+  document.getElementById('nicheChips').innerHTML=NICHE_MODES.map((n,i)=>
+    '<button class="niche-chip" onclick="nicheStart('+i+')">'+n.emoji+' '+n.label+'</button>').join('');
+}
+
+function quickStart(idx){
+  const q=QUICK_STARTS[idx];
+  subject=q.subject;topic=q.topic;targetCount=q.count;
+  diffTier=getDiffTier(targetCount);eli5=false;useNotes=false;nicheMode=null;
+  doStartSprint();
+}
+function nicheStart(idx){
+  const n=NICHE_MODES[idx];
+  subject=n.subject;topic=n.topic;targetCount=n.count;
+  diffTier=getDiffTier(targetCount);eli5=false;useNotes=false;nicheMode=n;
+  doStartSprint();
+}
+
+// ════════════════════════════════════════════════════
+// SETUP
+// ════════════════════════════════════════════════════
+function switchTab(tab){
+  useNotes=(tab==='notes');
+  document.getElementById('tabTopic').className='mode-tab'+(useNotes?'':' active');
+  document.getElementById('tabNotes').className='mode-tab'+(useNotes?' active':'');
+  document.getElementById('panelTopic').className='panel'+(useNotes?'':' active');
+  document.getElementById('panelNotes').className='panel'+(useNotes?' active':'');
+}
+function updateNotesCount(){
+  document.getElementById('notesWordCount').textContent=wc(document.getElementById('notesInput').value)+' words';
+}
+function setupCountInput(){
+  countInput.addEventListener('input',()=>{
+    let v=Math.max(1,Math.min(100,parseInt(countInput.value)||1));
+    countInput.value=v;targetCount=v;updateDiffUI(v);
+  });
+}
+function stepCount(d){
+  let v=Math.max(1,Math.min(100,(parseInt(countInput.value)||10)+d));
+  countInput.value=v;targetCount=v;updateDiffUI(v);
+}
+function getDiffTier(n){return DIFF_TIERS.find(t=>n>=t.min&&n<=t.max)||DIFF_TIERS[DIFF_TIERS.length-1];}
+function updateDiffUI(n){
+  const t=getDiffTier(n);diffTier=t;
+  const b=document.getElementById('diffBadge');
+  b.textContent=t.emoji+' '+t.label;b.className='diff-pill '+t.key;
+  document.getElementById('diffDesc').textContent=t.desc;
+}
+
+async function startSprint(){
+  targetCount=Math.max(1,Math.min(100,parseInt(countInput.value)||10));
+  eli5=document.getElementById('eli5Toggle').checked;
+  if(useNotes){
+    notesContent=document.getElementById('notesInput').value.trim();
+    subject=document.getElementById('inputNotesSubject').value.trim()||'General';
+    topic='your notes';
+    if(!notesContent){document.getElementById('errNotes').classList.add('show');return;}
+    document.getElementById('errNotes').classList.remove('show');
+  }else{
+    subject=document.getElementById('inputSubject').value.trim();
+    topic=document.getElementById('inputTopic').value.trim();
+    let ok=true;
+    if(!subject){document.getElementById('errSubject').classList.add('show');ok=false;}
+    else document.getElementById('errSubject').classList.remove('show');
+    if(!topic){document.getElementById('errTopic').classList.add('show');ok=false;}
+    else document.getElementById('errTopic').classList.remove('show');
+    if(!ok)return;
+  }
+  diffTier=getDiffTier(targetCount);
+  await doStartSprint();
+}
+
+// ════════════════════════════════════════════════════
+// ADAPTIVE DIFFICULTY
+// ════════════════════════════════════════════════════
+function getAdaptiveDiffTier(subj,top,baseTier){
+  const key=getWeakAreaKey(subj,top);
+  const wa=weakAreas[key];
+  if(!wa) return baseTier;
+  const avg=wa.avgScore;
+  // if weak area — reduce difficulty one level
+  if(avg<50&&baseTier.min>1){
+    const idx=DIFF_TIERS.indexOf(baseTier);
+    return DIFF_TIERS[Math.max(0,idx-1)];
+  }
+  // if mastered — increase difficulty
+  if(avg>=80&&wa.attempts>=3){
+    const idx=DIFF_TIERS.indexOf(baseTier);
+    return DIFF_TIERS[Math.min(DIFF_TIERS.length-1,idx+1)];
+  }
+  return baseTier;
+}
+
+// ════════════════════════════════════════════════════
+// SPRINT LAUNCH
+// ════════════════════════════════════════════════════
+async function doStartSprint(){
+  isSpacedRepRound=false;weakSteps=[];sessionScoreMap={};
+  document.getElementById('startBtn').disabled=true;
+  showScreen('screenGen');
+  document.getElementById('genCount').textContent=targetCount;
+  document.getElementById('genTopic').textContent=useNotes?'your notes':topic;
+  // adaptive difficulty
+  const adaptedTier=getAdaptiveDiffTier(subject,topic,diffTier);
+  const isAdapted=adaptedTier!==diffTier;
+  if(isAdapted) diffTier=adaptedTier;
+  document.getElementById('genTitle').textContent='Building a '+diffTier.label+(questionMode==='mcq'?' MCQ':'')+' sprint'+(isAdapted?' (adapted)':'')+'…';
+  trackAnalytic('start');
+  let prog=0;
+  const fillEl=document.getElementById('genFill');
+  const timer=setInterval(()=>{prog=Math.min(prog+Math.random()*6,87);fillEl.style.width=prog+'%';},350);
+  try{
+    if(useNotes) await generateFromNotes();
+    else if(questionMode==='mcq') await generateMCQQuestions();
+    else await generateQuestions();
+    clearInterval(timer);fillEl.style.width='100%';
+    await sleep(250);launchSprint(isAdapted);
+  }catch(err){
+    clearInterval(timer);console.error(err);
+    buildDefaults();launchSprint(isAdapted);
+  }
+}
+
+// ════════════════════════════════════════════════════
+// QUESTION GENERATION
+// ════════════════════════════════════════════════════
+async function generateQuestions(){
+  const seq=buildTypeSeq(targetCount);
+  // Weight towards weak question types based on history
+  const waKey=getWeakAreaKey(subject,topic);
+  const wa=weakAreas[waKey];
+  const nicheExtra=nicheMode?('\n\nNiche Mode: '+nicheMode.label+'\n'+nicheMode.promptExtra):'';
+  const list=seq.map((t,i)=>(i+1)+'. type="'+t.type+'"').join('\n');
+  const prompt='You are a study coach building an adaptive active recall quiz.\nSubject: '+subject+'\nTopic: '+topic+'\nDifficulty: '+diffTier.label+'\nInstructions: '+diffTier.promptNote+nicheExtra+(wa?'\n\nNote: The student has previously scored '+Math.round(wa.avgScore)+'% on this topic. Prioritize concepts they may have gaps in.':'')+'\n\nGenerate exactly '+targetCount+' questions following this sequence:\n'+list+'\n\nRules:\n- Questions MUST be specific to "'+topic+'" — never generic\n- 1 sentence per question, direct to the student\n- 1-sentence helper tip, max 10 words\n- Vary phrasing and angle\n\nReturn ONLY valid JSON:\n{"questions":[{"type":"...","question":"...","helper":"..."}]}';
+  const data=await claudeCall(prompt,Math.max(2000,targetCount*120));
+  const parsed=JSON.parse(data.content.map(b=>b.text||'').join('').trim().replace(/```json|```/g,'').trim());
+  steps=parsed.questions.map((q,i)=>({question:q.question,helper:q.helper,maxWords:diffTier.wordLimit,type:seq[i].type,tag:seq[i].tag}));
+}
+
+async function generateFromNotes(){
+  const truncated=notesContent.split(/\s+/).slice(0,2000).join(' ');
+  const seq=buildTypeSeq(targetCount);
+  const list=seq.map((t,i)=>(i+1)+'. '+t.tag).join('\n');
+  const prompt='You are a study coach. Student provided notes for active recall quiz.\nSubject: '+subject+'\nDifficulty: '+diffTier.label+'\nInstructions: '+diffTier.promptNote+'\n\n--- STUDENT NOTES ---\n'+truncated+'\n--- END NOTES ---\n\nGenerate exactly '+targetCount+' questions in this sequence:\n'+list+'\n\nCritical: questions MUST come from the notes only.\nReturn ONLY valid JSON:\n{"questions":[{"type":"...","question":"...","helper":"..."}]}';
+  const data=await claudeCall(prompt,Math.max(2000,targetCount*120));
+  const parsed=JSON.parse(data.content.map(b=>b.text||'').join('').trim().replace(/```json|```/g,'').trim());
+  steps=parsed.questions.map((q,i)=>({question:q.question,helper:q.helper,maxWords:diffTier.wordLimit,type:seq[i].type,tag:seq[i].tag}));
+}
+
+function buildTypeSeq(n){const s=[];for(let i=0;i<n;i++)s.push(Q_TYPES[i%Q_TYPES.length]);return s;}
+function buildDefaults(){
+  const seq=buildTypeSeq(targetCount);
+  const qM={core_concept:'Explain '+topic+'.',application:'Give an example of '+topic+'.',importance:'Why does '+topic+' matter?',connection:'Connect '+topic+' to another concept.',misconception:'What is a misconception about '+topic+'?',analogy:'Create an analogy for '+topic+'.',mechanism:'How does '+topic+' work?',limitation:'What are limitations of '+topic+'?',comparison:'Compare '+topic+' to something similar.',history:'How did '+topic+' develop?'};
+  const hM={core_concept:'Teach to a beginner.',application:'Be concrete.',importance:'Focus on impact.',connection:'Link ideas.',misconception:'What confuses people?',analogy:'Show understanding.',mechanism:'Use clear steps.',limitation:'Find the edges.',comparison:'Similarities and differences.',history:'Who, when, why?'};
+  steps=seq.map(m=>({question:qM[m.type]||'What is '+topic+'?',helper:hM[m.type]||'Answer clearly.',maxWords:diffTier.wordLimit,type:m.type,tag:m.tag}));
+}
+
+// ════════════════════════════════════════════════════
+// SPRINT RENDERING
+// ════════════════════════════════════════════════════
+function launchSprint(isAdapted){
+  currentStep=0;
+  if(!isSpacedRepRound)scores=[];
+  document.getElementById('topicLabel').textContent=useNotes?subject:topic;
+  const sd=document.getElementById('sprintDiff');
+  sd.textContent=diffTier.emoji+' '+diffTier.label;sd.className='stag '+diffTier.key;
+  document.getElementById('eli5Tag').className=eli5?'stag stag-eli5 show':'stag stag-eli5';
+  document.getElementById('srBanner').className=isSpacedRepRound?'sr-banner show':'sr-banner';
+  document.getElementById('adaptiveTag').className=isAdapted?'stag stag-adaptive show':'stag stag-adaptive';
+  if(nicheMode) document.getElementById('sprintDiff').className='stag niche';
+  showScreen('screenSprint');renderStep();
+}
+
+function renderStep(){
+  const step=steps[currentStep];
+  document.getElementById('question').textContent=step.question;
+  document.getElementById('helper').textContent=step.helper||'';
+  document.getElementById('stepLabel').textContent='Q '+(currentStep+1)+' of '+steps.length;
+  document.getElementById('stepTag').textContent='⚡ '+step.tag;
+  document.getElementById('retryTag').className=isSpacedRepRound?'stag stag-retry show':'stag stag-retry';
+  document.getElementById('progFill').style.width=((currentStep/steps.length)*100)+'%';
+
+  const mcqOpts=document.getElementById('mcqOptions');
+  const mcqRes=document.getElementById('mcqResult');
+  const bottomRow=document.querySelector('.bottom-row');
+
+  feedbackEl.className='feedback'; feedbackEl.innerHTML='';
+  nextAreaEl.className='next-area';
+  simpleMsgEl.className='simple-msg';
+  thinkingEl.className='thinking';
+  currentFeedback=null;
+
+  if(step.isMCQ){
+    answerEl.style.display='none';
+    if(bottomRow) bottomRow.style.display='none';
+    if(mcqRes){ mcqRes.className='mcq-result'; mcqRes.innerHTML=''; }
+    renderMCQStep(step);
+  } else {
+    answerEl.style.display='';
+    if(mcqOpts) mcqOpts.style.display='none';
+    if(mcqRes){ mcqRes.className='mcq-result'; mcqRes.innerHTML=''; }
+    if(bottomRow) bottomRow.style.display='';
+    const retryBtn=document.querySelector('#nextArea .btn-ghost');
+    if(retryBtn) retryBtn.style.display='';
+    answerEl.value=''; answerEl.disabled=false;
+    updateCounter();
+    submitBtn.disabled=false; skipBtn.disabled=false;
+    answerEl.focus();
+  }
+}
+
+function updateCounter(){
+  const max=steps[currentStep]?.maxWords||35,count=wc(answerEl.value);
+  const el=document.getElementById('counter');
+  el.textContent=count+' / '+max+' words';
+  el.className=count>max?'counter over':'counter';
+  answerEl.classList.toggle('over',count>max);
+}
+function wc(t){return t.trim().split(/\s+/).filter(Boolean).length;}
+
+// ════════════════════════════════════════════════════
+// SUBMIT + ANALYZE
+// ════════════════════════════════════════════════════
+async function submitAnswer(){
+  const answer=answerEl.value.trim(),step=steps[currentStep];
+  if(!answer){showMsg('Write something first.','bad');return;}
+  if(wc(answer)>step.maxWords){showMsg('Keep it under '+step.maxWords+' words.','bad');return;}
+  totalQAnswered++;
+  localStorage.setItem('rs_total_q',totalQAnswered);
+  trackAnalytic('submit');
+  setLoading(true);
+  try{
+    const result=await analyze(answer,step);
+    scores.push(result.score);
+    currentFeedback={result,answer,step};
+    if(!isSpacedRepRound&&result.score<60){
+      weakSteps.push({...step,originalScore:result.score});
+      recordWeakArea(subject,topic,step.question,result.score);
+    }
+    updateReviewSchedule(subject,topic,result.score);
+    sessionScoreMap[currentStep]=result.score;
+    renderFeedback(result,answer,step);
+    nextAreaEl.className='next-area show';
+  }catch(err){
+    console.error(err);
+    showMsg('Analysis failed. Check connection.','bad');
+  }finally{setLoading(false);}
+}
+
+async function analyze(answer,step){
+  const tdesc={core_concept:'explaining the concept clearly',application:'giving a real-world example',importance:'explaining why it matters',connection:'connecting to another concept',misconception:'identifying a misconception',analogy:'creating an analogy',mechanism:'explaining how it works',limitation:'identifying limitations',comparison:'comparing to something else',history:'explaining the background'};
+  const scoringGuide={easy:'85-100: correct+clear. 65-84: mostly right. 40-64: partial. 0-39: vague/wrong.',medium:'85-100: accurate with depth. 65-84: correct but shallow. 40-64: gaps. 0-39: vague.',hard:'85-100: precise+deep. 65-84: missing nuance. 40-64: surface. 0-39: incorrect.',expert:'85-100: expert synthesis. 65-84: lacks insight. 40-64: surface. 0-39: wrong. Be strict.'};
+  const eli5Note=eli5?'\n\nELI5 MODE: Write feedback in very simple language. Use analogies, be encouraging, avoid jargon.':'';
+  const nicheNote=nicheMode?('\n\nNiche context: '+nicheMode.promptExtra):'';
+  const evalTopic=useNotes?'student notes':topic;
+  const prompt='You are an expert study coach evaluating a student answer.\nSubject: '+subject+'\nTopic: '+evalTopic+'\nDifficulty: '+diffTier.label+'\nQuestion: "'+step.question+'"\nTask: '+tdesc[step.type]+'\nStudent answer: "'+answer+'"'+eli5Note+nicheNote+'\n\nEvaluate rigorously. Be specific to this topic.\nScoring: '+scoringGuide[diffTier.key]+'\n\nReturn ONLY valid JSON:\n{"score":<0-100>,"label":"<Strong Understanding|Partial Clarity|Needs Work>","accuracy_score":<0-100>,"clarity_score":<0-100>,"completeness_score":<0-100>,"reasoning":"<1-2 sentences explaining the score — WHY it got this score>","strengths":["<specific>","<specific>"],"improvements":["<specific actionable>","<specific>"],"missing_concepts":["<concept the answer lacked>"]}\n\nExactly 2 strengths, 2 improvements, 1-3 missing_concepts (empty array if none). reasoning must explain the score honestly. Do not inflate.';
+  const data=await claudeCall(prompt,1000);
+  return JSON.parse(data.content.map(b=>b.text||'').join('').trim().replace(/```json|```/g,'').trim());
+}
+
+// ════════════════════════════════════════════════════
+// RENDER FEEDBACK — with smarter actions
+// ════════════════════════════════════════════════════
+function renderFeedback(d,answer,step){
+  const cls=d.score>=75?'good':d.score>=50?'okay':'bad';
+  var h='<div class="fb-header">'+
+    '<div class="fb-scores">'+
+      '<div class="fb-score-main">'+d.score+'%</div>'+
+      '<div class="fb-score-breakdown">'+
+        '<div class="fb-sub-score"><div class="fb-sub-score-val">'+(d.accuracy_score||d.score)+'%</div><div class="fb-sub-score-label">Accuracy</div></div>'+
+        '<div class="fb-sub-score"><div class="fb-sub-score-val">'+(d.clarity_score||d.score)+'%</div><div class="fb-sub-score-label">Clarity</div></div>'+
+        '<div class="fb-sub-score"><div class="fb-sub-score-val">'+(d.completeness_score||d.score)+'%</div><div class="fb-sub-score-label">Complete</div></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="fb-label '+cls+'">'+d.label+'</div>'+
+  '</div>'+
+  '<div class="fb-body">'+
+    (d.reasoning?'<div class="fb-reasoning">'+escHtml(d.reasoning)+'</div>':'')+
+    '<div class="fb-st">What you got right</div>';
+  (d.strengths||[]).forEach(function(s){h+='<div class="fb-item strength">'+escHtml(s)+'</div>';});
+  h+='<div class="fb-st">To improve</div>';
+  (d.improvements||[]).forEach(function(i){h+='<div class="fb-item improve">'+escHtml(i)+'</div>';});
+  if(d.missing_concepts&&d.missing_concepts.length>0){
+    h+='<div class="fb-missing">💡 Missing concepts: '+d.missing_concepts.map(escHtml).join(' · ')+'</div>';
+  }
+  // smart action buttons
+  h+='<div class="fb-actions">'+
+    '<button class="fb-action-btn" onclick="fbAction(\'simpler\',this)" title="Explain in simpler terms">🧒 Explain Simpler</button>'+
+    '<button class="fb-action-btn" onclick="fbAction(\'analogy\',this)" title="Give an analogy">💡 Give Analogy</button>'+
+    '<button class="fb-action-btn" onclick="fbAction(\'ideal\',this)" title="Show what a strong answer looks like">⭐ Ideal Answer</button>'+
+  '</div>'+
+  '<div class="fb-extra" id="fbExtra"></div>'+
+  '</div>';
+  feedbackEl.innerHTML=h;
+  feedbackEl.className='feedback show';
+}
+
+async function fbAction(type,btn){
+  if(!currentFeedback)return;
+  const {result,answer,step}=currentFeedback;
+  const extraEl=document.getElementById('fbExtra');
+  // toggle off if same button active
+  if(btn.classList.contains('active')){
+    btn.classList.remove('active');
+    extraEl.classList.remove('show');
+    return;
+  }
+  document.querySelectorAll('.fb-action-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  btn.textContent='…';
+  btn.disabled=true;
+  const prompts={
+    simpler:'Explain the correct answer to this question in very simple terms, as if explaining to a 12-year-old. Avoid jargon. Use one short analogy if helpful. Max 60 words.\n\nQuestion: '+step.question+'\nStudent answered: "'+answer+'"',
+    analogy:'Give one clear, creative analogy that helps understand the key concept being tested here. Keep it to 2-3 sentences.\n\nQuestion: '+step.question+'\nTopic: '+topic,
+    ideal:'Show what a strong answer to this question would look like. Keep it within '+step.maxWords+' words. Format: one clear paragraph.\n\nQuestion: '+step.question+'\nSubject: '+subject+', Topic: '+topic+'\nDifficulty: '+diffTier.label,
+  };
+  const labels={simpler:'🧒 Simpler Explanation',analogy:'💡 Analogy',ideal:'⭐ Ideal Answer'};
+  try{
+    const data=await claudeCall(prompts[type],400);
+    const text=data.content.map(b=>b.text||'').join('').trim();
+    extraEl.innerHTML='<strong>'+labels[type]+'</strong><br><br>'+escHtml(text).replace(/\n/g,'<br>');
+    extraEl.classList.add('show');
+  }catch(e){
+    extraEl.innerHTML='<span style="color:var(--red)">Failed to load. Try again.</span>';
+    extraEl.classList.add('show');
+  }finally{
+    btn.textContent={simpler:'🧒 Explain Simpler',analogy:'💡 Give Analogy',ideal:'⭐ Ideal Answer'}[type];
+    btn.disabled=false;
+  }
+}
+
+// ════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════
+function advance(){
+  currentStep++;
+  if(currentStep>=steps.length){
+    if(!isSpacedRepRound&&weakSteps.length>0)startSpacedRepRound();
+    else finishSession();
+  }else renderStep();
+}
+function retryStep(){
+  feedbackEl.className='feedback';feedbackEl.innerHTML='';
+  nextAreaEl.className='next-area';answerEl.value='';
+  answerEl.disabled=false;submitBtn.disabled=false;skipBtn.disabled=false;
+  currentFeedback=null;updateCounter();answerEl.focus();
+  trackAnalytic('retry');
+}
+function skipStep(){
+  trackAnalytic('skip');
+  advance();
+}
+function startSpacedRepRound(){
+  isSpacedRepRound=true;steps=weakSteps;currentStep=0;weakSteps=[];
+  document.getElementById('srBanner').className='sr-banner show';
+  document.getElementById('retryTag').className='stag stag-retry show';
+  renderStep();
+  document.getElementById('progFill').style.width='0%';
+  document.getElementById('stepLabel').textContent='Review 1 of '+steps.length;
+}
+
+// ════════════════════════════════════════════════════
+// FINISH SESSION
+// ════════════════════════════════════════════════════
+function finishSession(){
+  const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+  completedSessions++;storedScores.push(avg);
+  const trueAvg=Math.round(storedScores.reduce((a,b)=>a+b,0)/storedScores.length);
+  recordSessionStreak();
+  recordSubjectStat(subject,scores);
+  localStorage.setItem('rs_sessions',completedSessions);
+  localStorage.setItem('rs_scores',JSON.stringify(storedScores));
+  trackAnalytic('complete');
+
+  // retention improvement: compare last 3 sessions on this topic
+  const prevScores=storedScores.slice(-5,-1);
+  const prevAvg=prevScores.length?Math.round(prevScores.reduce((a,b)=>a+b,0)/prevScores.length):null;
+  const improvement=prevAvg!==null?avg-prevAvg:null;
+
+  // score bars
+  const bars=scores.map((s,i)=>'<div class="sbs-row"><div class="sbs-label">'+(steps[i]?.tag||'Q'+(i+1))+'</div><div class="sbs-track"><div class="sbs-fill" style="width:'+s+'%"></div></div><div class="sbs-num">'+s+'%</div></div>').join('');
+
+  // weak questions
+  const weakSummary=Object.entries(sessionScoreMap).filter(([,s])=>s<60);
+  const weakHTML=weakSummary.length?'<div class="weak-section"><div class="weak-section-title">⚠️ Needs More Practice</div>'+weakSummary.map(([i,s])=>'<div class="weak-item"><div class="weak-item-q">'+(steps[parseInt(i)]?.question||'Q'+(parseInt(i)+1))+'</div><div class="weak-item-score">'+s+'%</div></div>').join('')+'</div>':'';
+
+  // review schedule snapshot
+  const due=getDueReviews();
+  const schedHTML=due.length?'<div class="review-sched"><div class="rs-title">📅 Review Schedule</div>'+due.slice(0,3).map(r=>{const lb=getReviewLabel(r);return'<div class="rs-row"><div class="rs-label">'+escHtml(r.topic)+'</div><div class="rs-topic"></div><div class="rs-badge '+lb.cls+'">'+lb.text+'</div></div>';}).join('')+'</div>':'';
+
+  // heatmap
+  const heatData=storedScores.slice(-28);
+  const hmCells=Array(28).fill(0).map((_,i)=>{const s=heatData[i];if(s===undefined)return'<div class="hm-cell"></div>';return'<div class="hm-cell '+(s>=80?'s4':s>=60?'s3':s>=40?'s2':'s1')+'" title="'+s+'%"></div>';}).join('');
+
+  const scoreCls=avg>=75?'good':avg>=50?'okay':'bad';
+  const displayTopic=useNotes?(subject+' (notes)'):topic;
+
+  document.getElementById('completeInner').innerHTML=
+    '<div class="complete-header">'+
+      '<div class="complete-score-block">'+
+        '<div class="complete-score-num '+scoreCls+'">'+avg+'%</div>'+
+        '<div class="complete-score-sub">on '+escHtml(displayTopic)+(nicheMode?' · '+escHtml(nicheMode.label):'')+'</div>'+
+      '</div>'+
+      '<div class="complete-meta-pills">'+
+        '<div class="cmp"><span class="cmp-val">'+scores.length+'</span> questions</div>'+
+        '<div class="cmp"><span class="cmp-val">'+streak+'🔥</span></div>'+
+        (improvement!==null?'<div class="cmp"><span class="cmp-val" style="color:'+(improvement>=0?'var(--green)':'var(--red)')+'">'+(improvement>=0?'+':'')+improvement+'%</span> vs prev</div>':'')+
+      '</div>'+
+    '</div>'+
+
+    '<div class="retention-band">'+
+      '<div class="ret-card"><div class="ret-card-val">'+trueAvg+'%</div><div class="ret-card-label">All-time avg</div></div>'+
+      '<div class="ret-card"><div class="ret-card-val">'+completedSessions+'</div><div class="ret-card-label">Sessions</div></div>'+
+      '<div class="ret-card"><div class="ret-card-val">'+totalQAnswered+'</div><div class="ret-card-label">Questions</div></div>'+
+      (Object.keys(weakAreas).length?'<div class="ret-card declined"><div class="ret-card-val">'+Object.keys(weakAreas).length+'</div><div class="ret-card-label">Weak areas</div></div>':'')+
+    '</div>'+
+
+    (scores.length?'<div class="score-breakdown-section"><div class="sbs-title">Question breakdown</div>'+bars+'</div>':'')+
+    weakHTML+schedHTML+
+    '<div class="heatmap-wrap"><div class="heatmap-title">Session history</div><div class="heatmap">'+hmCells+'</div></div>'+
+    '<div class="complete-actions">'+
+      '<button class="btn-share" data-avg="'+avg+'" data-diff="'+diffTier.label+'" data-streak="'+streak+'" data-topic="'+escHtml(displayTopic)+'" onclick="shareFromBtn(this)">📤 Share Result</button>'+
+      (weakSummary.length&&isSpacedRepRound?'<button class="btn-ghost" onclick="location.reload()">🔁 Practice Again</button>':'')+
+      '<button class="btn-primary" onclick="location.reload()">New Sprint →</button>'+
+    '</div>';
+
+  showScreen('screenComplete');
+  renderTopbar();
+}
+
+// ════════════════════════════════════════════════════
+// STREAK
+// ════════════════════════════════════════════════════
+function updateStreak(){
+  const today=new Date().toDateString();
+  if(lastSessionDate===today)return;
+  const yesterday=new Date(Date.now()-86400000).toDateString();
+  if(lastSessionDate!==yesterday&&lastSessionDate!==''){streak=0;localStorage.setItem('rs_streak',0);}
+}
+function recordSessionStreak(){
+  const today=new Date().toDateString(),yesterday=new Date(Date.now()-86400000).toDateString();
+  if(lastSessionDate===yesterday||lastSessionDate==='')streak++;
+  else if(lastSessionDate!==today)streak=1;
+  lastSessionDate=today;
+  localStorage.setItem('rs_streak',streak);
+  localStorage.setItem('rs_last_date',today);
+}
+
+// ════════════════════════════════════════════════════
+// ANALYTICS (local, no tracking)
+// ════════════════════════════════════════════════════
+function trackAnalytic(event){
+  analytics[event]=(analytics[event]||0)+1;
+  if(event==='skip'||event==='complete'){
+    const qp=analytics.quitPoints||{};
+    qp[currentStep]=(qp[currentStep]||0)+1;
+    analytics.quitPoints=qp;
+  }
+  localStorage.setItem('rs_analytics',JSON.stringify(analytics));
+}
+
+// ════════════════════════════════════════════════════
+// CLAUDE API CALL
+// ════════════════════════════════════════════════════
+async function claudeCall(prompt,maxTokens){
+  const res=await fetch(API_URL,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:maxTokens,messages:[{role:'user',content:prompt}]})
+  });
+  if(!res.ok)throw new Error('API '+res.status);
+  return res.json();
+}
+
+// ════════════════════════════════════════════════════
+// UI HELPERS
+// ════════════════════════════════════════════════════
+function setLoading(on){
+  thinkingEl.className=on?'thinking show':'thinking';
+  submitBtn.disabled=on;skipBtn.disabled=on;answerEl.disabled=on;
+}
+function showMsg(text,type){
+  simpleMsgEl.textContent=text;simpleMsgEl.className='simple-msg show '+type;
+  setTimeout(()=>{simpleMsgEl.className='simple-msg';},3200);
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function escHtml(s){
+  if(!s)return'';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function timeAgo(ts){
+  const d=Date.now()-ts;
+  if(d<60000)return'just now';
+  if(d<3600000)return Math.round(d/60000)+'m ago';
+  if(d<86400000)return Math.round(d/3600000)+'h ago';
+  return Math.round(d/86400000)+'d ago';
+}
+
+function shareFromBtn(btn){
+  const avg=parseInt(btn.dataset.avg)||0,diff=btn.dataset.diff||'',sk=parseInt(btn.dataset.streak)||0,top=btn.dataset.topic||'';
+  const emoji=avg>=75?'🟢':avg>=50?'🟡':'🔴';
+  navigator.clipboard.writeText(emoji+' Scored '+avg+'% on "'+top+'" ('+diff+') · Recall Sprint\n🔥 '+sk+'-day streak\n⚡ recallsprint.netlify.app').then(()=>showToast('✅ Copied!')).catch(()=>{});
+}
+function showToast(text){
+  const el=document.createElement('div');
+  el.style.cssText='position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1a1a22;border:1px solid rgba(232,97,42,.3);color:#f0eff4;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:500;z-index:999;white-space:nowrap';
+  el.textContent=text;document.body.appendChild(el);
+  setTimeout(()=>{if(el.remove)el.remove();},2800);
+}
+
+// FILE UPLOAD
+function onDragOver(e){e.preventDefault();document.getElementById('dropZone').classList.add('drag-over');}
+function onDragLeave(e){document.getElementById('dropZone').classList.remove('drag-over');}
+function onDrop(e){e.preventDefault();document.getElementById('dropZone').classList.remove('drag-over');var f=e.dataTransfer.files[0];if(f)handleFile(f);}
+function onFileSelect(e){var f=e.target.files[0];if(f)handleFile(f);}
+async function handleFile(file){
+  var ext=file.name.split('.').pop().toLowerCase();
+  if(['txt','md','pdf','docx'].indexOf(ext)===-1){showToast('Use .txt .md .pdf or .docx');return;}
+  try{
+    var text='';
+    if(ext==='txt'||ext==='md')text=await readAsText(file);
+    else if(ext==='pdf')text=await extractPDF(file);
+    else if(ext==='docx')text=await extractDOCX(file);
+    text=text.trim();
+    if(!text){showToast('Could not extract text.');return;}
+    document.getElementById('notesInput').value=text;
+    updateNotesCount();
+    document.getElementById('fileLoadedName').textContent=file.name;
+    document.getElementById('fileLoadedBar').classList.add('show');
+    document.getElementById('dropZone').style.display='none';
+  }catch(err){showToast('Failed: '+err.message);}
+}
+function readAsText(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(e){res(e.target.result);};r.onerror=rej;r.readAsText(file);});}
+async function extractPDF(file){
+  if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
+  var ab=await file.arrayBuffer();var pdf=await pdfjsLib.getDocument({data:ab}).promise;var all='';
+  for(var p=1;p<=pdf.numPages;p++){var page=await pdf.getPage(p);var tc=await page.getTextContent();all=all+tc.items.map(function(item){return item.str;}).join(' ')+' ';}
+  return all;
+}
+async function extractDOCX(file){
+  if(!window.mammoth)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+  var ab=await file.arrayBuffer();return(await mammoth.extractRawText({arrayBuffer:ab})).value;
+}
+function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+function clearFile(){
+  document.getElementById('notesInput').value='';
+  document.getElementById('notesWordCount').textContent='0 words';
+  document.getElementById('fileLoadedBar').classList.remove('show');
+  document.getElementById('fileLoadedName').textContent='';
+  document.getElementById('dropZone').style.display='';
+  document.getElementById('fileInput').value='';
+}
+
+init();
+</script>
+</body>
+</html>
